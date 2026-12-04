@@ -51,8 +51,31 @@ Three MLP configs were tried; none beat tuned logistic regression, so the
 neural net stays a challenger, not the winner. Held-out test (run once, after
 tuning): baseline 0.7700, best kept 0.7797.
 
+## Stage 2: evaluation and error analysis (held-out test, fixed models)
+
+| Model | Accuracy | Positive F1 |
+|---|---|---|
+| VADER lexicon, no training | 0.657 | 0.721 |
+| LogReg baseline | 0.769 | 0.770 |
+| LogReg best (bigram 50k) | 0.780 | 0.780 |
+
+Training on the data beats the VADER lexicon by about 12 accuracy points
+(VADER calls 57% of true negatives positive). The best model's gain over the
+baseline is small and its bootstrap interval overlaps the baseline's. Accuracy
+drops on longer tweets (83.9% at 0-5 words, 72.5% at 16+) and on tweets with
+negation words (74.2% vs 79.2%). Labels are emoticon-derived, so some error is
+label noise. Full write-up and limitations: [docs/stage2-evaluation.md](docs/stage2-evaluation.md).
+
+![Model comparison](docs/charts/model_comparison.png)
+![Confusion matrices](docs/charts/confusion_matrices.png)
+
+```
+python3 scripts/stage2_evaluate.py   # writes results/*.csv
+python3 scripts/stage2_charts.py     # writes docs/charts/*.png
+python3 -m pytest -q tests
+```
+
 ## Next steps
 
-- VADER lexicon baseline for comparison
 - Trend visualizations over time
 - Richer NN input (embeddings) as a new experiment series
