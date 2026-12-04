@@ -1,0 +1,4 @@
+model,n_test,accuracy,macro_f1,positive_f1,pos_f1_ci95_low,pos_f1_ci95_high,neg_precision,neg_recall,pos_precision,pos_recall
+vader_lexicon,5932,0.6568,0.6376,0.721,0.7106,0.7321,0.7946,0.4254,0.6062,0.8895
+logreg_baseline,5932,0.7687,0.7687,0.77,0.758,0.7823,0.7738,0.7613,0.7638,0.7762
+logreg_best,5932,0.7802,0.7802,0.7797,0.7671,0.7904,0.781,0.7804,0.7794,0.7799

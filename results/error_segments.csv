@@ -1,0 +1,9 @@
+segment,value,accuracy,n
+length_bucket,0-5,0.8388,980
+length_bucket,6-10,0.8202,1635
+length_bucket,11-15,0.772,1294
+length_bucket,16+,0.7247,2023
+has_negation,False,0.7915,4570
+has_negation,True,0.7423,1362
+has_question_or_exclaim,False,0.7802,3680
+has_question_or_exclaim,True,0.7802,2252
