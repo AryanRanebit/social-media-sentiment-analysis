@@ -78,3 +78,22 @@ def load_split():
     with open(CACHE, "wb") as f:
         pickle.dump(split, f)
     return split
+
+
+def load_dates():
+    """Collection timestamp for every labelled tweet (Sentiment140 column 2).
+
+    Used to describe the dataset window. Sentiment140 stamps are US Pacific
+    time, so PDT/PST is stripped rather than parsed: the wall clock is enough
+    to place a tweet on a day, and no cross-timezone comparison is made.
+    """
+    raw = pd.read_csv(
+        RAW_CSV,
+        header=None,
+        usecols=[0, 2],
+        names=["label", "date"],
+        encoding="latin-1",
+    )
+    raw = raw[raw["label"].isin([0, 4])]
+    stamp = raw["date"].str.replace(" PDT ", " ").str.replace(" PST ", " ")
+    return pd.to_datetime(stamp, format="%a %b %d %H:%M:%S %Y")

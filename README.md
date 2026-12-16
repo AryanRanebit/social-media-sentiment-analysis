@@ -32,7 +32,11 @@ python3 scripts/fetch_data.py   # downloads ~80MB into data/ (gitignored)
   keeps a config only if val F1 improves by >= 0.002, logs every run to `results.tsv`
 - `autoresearch/locked.sha256` — hash guard on the evaluation files
 - `scripts/final_test.py` — one-shot held-out test score of the best kept config
+- `src/calibration.py` — reliability bins, ECE, Brier and abstention helpers (pure functions)
+- `scripts/stage3_calibration.py` — stage 3 numbers on the held-out test split
+- `scripts/stage3_charts.py` — stage 3 chart from the result CSVs
 - `tests/test_autoresearch.py` — runner logic tests (no dataset needed)
+- `tests/test_stage2.py`, `tests/test_stage3.py` — stage checks; result-file and dataset tests skip when those inputs are absent
 
 ## Running an experiment
 
@@ -75,7 +79,44 @@ python3 scripts/stage2_charts.py     # writes docs/charts/*.png
 python3 -m pytest -q tests
 ```
 
+## Stage 3: calibration and abstention (held-out test)
+
+Stage 2 asked how often the models are right. Stage 3 asks whether their
+probabilities mean what they say, and what a confidence threshold buys.
+
+| Model | ECE | Brier |
+|---|---|---|
+| LogReg baseline (unigram 20k) | 0.044 | 0.160 |
+| LogReg best (bigram 50k) | 0.065 | 0.158 |
+
+Both models compress confidence toward 0.5: when the best model says 25%
+positive, about 15% are; when it says 94% positive, about 99% are. So the
+confident answers are better than advertised, and the errors sit where the
+model is unsure. The better classifier is the worse-calibrated one.
+
+Abstaining on low confidence works as a triage rule (best model):
+
+| Confidence threshold | Tweets answered | Accuracy on answered |
+|---|---|---|
+| 0.50 | 100% | 78.0% |
+| 0.60 | 75.6% | 84.1% |
+| 0.80 | 28.7% | 93.5% |
+
+At 0.60 the model answers three tweets in four and is right 84% of the time,
+with errors down from 1,304 to 714. Full write-up:
+[docs/stage3-calibration.md](docs/stage3-calibration.md).
+
+![Calibration and abstention](docs/charts/calibration.png)
+
+```
+python3 scripts/stage3_calibration.py   # writes results/calibration_*.csv, results/abstention.csv
+python3 scripts/stage3_charts.py        # writes docs/charts/calibration.png
+```
+
 ## Next steps
 
-- Trend visualizations over time
 - Richer NN input (embeddings) as a new experiment series
+- Time trends are not on this list: the dataset covers 48 days in 2009 with
+exactly 800k tweets per class and the positive class stops nine days early, so
+any trend over time would describe the collection, not the posts. Detail in
+[docs/stage3-calibration.md](docs/stage3-calibration.md).
