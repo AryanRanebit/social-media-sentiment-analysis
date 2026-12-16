@@ -1,0 +1,3 @@
+model,n_test,ece,brier,mean_confidence
+logreg_baseline,5932,0.0444,0.1604,0.7266
+logreg_best,5932,0.0654,0.1582,0.7147
