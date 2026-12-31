@@ -21,6 +21,10 @@ pip install -r requirements.txt
 python3 scripts/fetch_data.py   # downloads ~80MB into data/ (gitignored)
 ```
 
+Tests that need the data (`test_reproduction.py`, the raw-split checks in
+`test_stage2.py`, the dataset-window checks in `test_stage3.py`) skip when it
+has not been downloaded.
+
 ## Layout
 
 - `src/data.py` — load, clean (URLs/mentions out, lowercase), dedupe, subsample, split
@@ -35,6 +39,8 @@ python3 scripts/fetch_data.py   # downloads ~80MB into data/ (gitignored)
 - `src/calibration.py` — reliability bins, ECE, Brier and abstention helpers (pure functions)
 - `scripts/stage3_calibration.py` — stage 3 numbers on the held-out test split
 - `scripts/stage3_charts.py` — stage 3 chart from the result CSVs
+- `tests/test_reproduction.py` — refits both models and checks the published
+  test scores and the selection rule still come out (needs the dataset)
 - `tests/test_autoresearch.py` — runner logic tests (no dataset needed)
 - `tests/test_stage2.py`, `tests/test_stage3.py` — stage checks; result-file and dataset tests skip when those inputs are absent
 
